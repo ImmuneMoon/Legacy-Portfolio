@@ -71,9 +71,30 @@ function inclick() {
     }, 300)
 }
 
+// True below Tailwind's md breakpoint (768px), where the contact info sits behind the sandwich button.
+// Uses the same breakpoint as the md:hidden / md:flex classes in index.html so CSS and JS agree.
+function isSmallScreen() {
+    return !window.matchMedia('(min-width: 768px)').matches;
+}
+
+// Keeps the sandwich button's aria-expanded in step with the dropdown, for screen readers
+function setContactExpanded(expanded) {
+    $('#sandwich_menu').attr('aria-expanded', String(expanded));
+}
+
+// Closes the contact dropdown on small screens and resets the header shape
+function closeContact() {
+    $('#contact').hide();
+    $('#header_content').css({
+        'grid-template-rows' : '1',
+        'border-radius' : '0'
+    });
+    setContactExpanded(false);
+}
+
 function contact() {
-    // Shows the contact dropdown when the menu icon triggers this function and closes it if open when triggered
-    if ($(document).width() < mediumWidth) {
+    // Shows the contact dropdown when the sandwich button triggers this function and closes it if open when triggered
+    if (isSmallScreen()) {
         if ($('#contact').css('display') == 'none') {
             // Changes the menu icon to yellow (#f9f047) on click
             $('#menu_icn').attr('src', './Images/sandwich-icon-yellow-thin.png');
@@ -87,8 +108,8 @@ function contact() {
             });
             
             $('#contact').show()
-
-
+            setContactExpanded(true);
+            console.log('[contact] dropdown opened');
         }
         else {
             // Changes the menu icon to yellow (#f9f047) on click
@@ -97,16 +118,11 @@ function contact() {
                 // After 175ms the icon changes back to white (#d8e4ec)
                 $('#menu_icn').attr('src', './Images/sandwich-icon-thin.png');
             }, 175)
-            $('#contact').hide()
             $('#contact').css({
                 'border-radius' : '0'
             });
-
-            $('#header_content').css({
-                'grid-template-rows' : '1',
-                'border-radius' : '0'
-            });
-
+            closeContact();
+            console.log('[contact] dropdown closed');
         }
     }
 }
@@ -205,37 +221,15 @@ $(document).ready(() => {
     document.addEventListener('click', (event) => {
         let element = []
         element.push(event.target);
-        let contactArr = [
-            $(':header')[0],
-            $('#header_content')[0],
-            $('#md_header')[0],
-            $('#name-container')[0],
-            $('#name')[0],
-            $('#contact-container')[0],
-            $('#contact_label_container')[0],
-            $('#contact_label')[0],
-            $('#contact')[0],
-            $('#menu_icn')[0],
-            $('#email')[0],
-            $('#cpy_border')[0],
-            $('#copy_icn')[0],
-            $('#github')[0],
-            $('#linkedin')[0]
-        ]
-        // On medium or smaller screens
-        if ($width < 753) {
-            /* If element isn't any within the contact dropdown when a click is detected, 
-                the contact dropdown is hidden 
-            */
-            if (contactArr.includes(element[0])) {
+        // On small screens, a click anywhere outside the header closes the contact dropdown.
+        // Clicks inside the header (the sandwich button, email, icons) are left alone.
+        if (isSmallScreen()) {
+            if (event.target.closest('header')) {
                 return
             }
-            else {
-                $('#contact').hide();
-                $('#header_content').css({
-                    'grid-template-rows' : '1',
-                    'border-radius' : '0'
-                });
+            if ($('#contact').css('display') != 'none') {
+                closeContact();
+                console.log('[contact] dropdown closed by a click outside the header');
             }
         }
 
@@ -514,100 +508,6 @@ $(document).ready(() => {
         });
     }
 
-    // Listens for click events
-    document.addEventListener('click', (event) => {
-        let element = []
-        element.push(event.target);
-        let contactArr = [
-            $(':header')[0],
-            $('#header_content')[0],
-            $('#md_header')[0],
-            $('#name-container')[0],
-            $('#name')[0],
-            $('#contact-container')[0],
-            $('#contact_label_container')[0],
-            $('#contact_label')[0],
-            $('#contact')[0],
-            $('#menu_icn')[0],
-            $('#email')[0],
-            $('#cpy_border')[0],
-            $('#copy_icn')[0],
-            $('#github')[0],
-            $('#linkedin')[0]
-        ]
-        // On medium or smaller screens
-        if ($width < 753) {
-            /* If element isn't any within the contact dropdown when a click is detected, 
-                the contact dropdown is hidden 
-            */
-            if (contactArr.includes(element[0])) {
-                return
-            }
-            else {
-                $('#contact').hide();
-                $('#header_content').css({
-                    'grid-template-rows' : '1',
-                    'border-radius' : '0'
-                });
-            }
-        }
-
-        // Highlights contact nav button on click
-        if (element.includes($('#contact_direct')[0])) {
-            $('#contact_direct').css({
-                'border-radius' : '0 0 1rem 0',
-                'background' : 'linear-gradient(to top, rgba(0, 255, 238, 0.318) 37%, #00000000 100%)'
-            });
-            $('#contact').show();
-        }
-
-        // Highlights about nav button on click
-        if (element.includes($('#about_direct')[0])) {
-            $('#about_direct').css({
-                'border-radius' : '0 0 1rem 1rem',
-                'background' : 'linear-gradient(to top, rgba(0, 255, 238, 0.318) 37%, #00000000 100%)'
-            });
-        }
-
-        // Highlights projects nav button on click
-        if (element.includes($('#project_direct')[0])) {
-            $('#project_direct').css({
-                'border-radius' : '0 0 4rem 1rem',
-                'background' : 'linear-gradient(to top, rgba(0, 255, 238, 0.318) 37%, #00000000 100%)'
-            });
-        }
-
-        if (element.includes($('#resume')[0])) {
-            // Changes the resume button to white (#940000) with red (#d8e4ec) text on click
-            $('#resume').css({
-                'color' : '#940000',
-                'background-color' : '#d8e4ec'
-            });
-            setTimeout(() => {
-                // Changes the resume button to red (#d8e4ec) with white (#940000) text after 175ms
-                $('#resume').css({
-                    'color' : '#d8e4ec',
-                    'background-color' : '#940000'
-                });
-            }, 175)
-        }
-
-        if (element.includes($('.proj_bttn')[0])) {
-            // Changes the project class buttons to white (#940000) with red (#d8e4ec) text on click
-            $('.proj_bttn').css({
-                'color' : '#940000',
-                'background-color' : '#d8e4ec'
-            });
-            setTimeout(() => {
-                // Changes the project class buttons to red (#d8e4ec) with white (#940000) text after 175ms
-                $('.proj_bttn').css({
-                    'color' : '#d8e4ec',
-                    'background-color' : '#940000'
-                });
-            }, 175)
-        }
-
-    });
     $(window).scroll(function() {
         $distance = $(window).scrollTop();
         /* When the viewport is below 87px, the page nav will stick to the top of the window 
@@ -735,41 +635,31 @@ $(document).ready(() => {
             }
         }
 
-        // Makes sure the contact dropdown hides when the viewport is below 752px
-        if ($(window).width() < mediumWidth) {
-            $('#contact').hide()
-            $('#sandwich_menu').show()
-        }
-        else {
-            $('#contact').show();
-            $('#sandwich_menu').hide();
-        }
-    
+        // Scrolling no longer touches the contact dropdown. It used to hide it on every
+        // scroll, which closed the sandwich menu the moment a phone user moved the page.
     });
 
-    // Listens for window resize
+    // Keeps the page width used by the nav highlighting up to date
     $(window).resize(() => {
-        $width = $(this).width();
-        // Shows #contact in sizes above tailwind's medium size
-        if ($width > mediumWidth) {
-            $('#contact').show()
-            $('#sandwich_menu').hide()
+        $width = $(window).width();
+    });
+
+    // Shows or hides the contact info only when the screen crosses the md breakpoint.
+    // Phone browsers fire resize events whenever the address bar slides in or out; reacting
+    // to those used to close the dropdown right after it opened.
+    window.matchMedia('(min-width: 768px)').addEventListener('change', (query) => {
+        if (query.matches) {
+            // Wide screen: contact info is always shown in the header
+            $('#contact').show();
             $('#header_content').css({
                 'grid-template-rows' : '1'
             });
+            console.log('[contact] wide screen: contact info shown');
         }
-        // Hides #contact in sizes below tailwind's medium size
-        else if ($width < mediumWidth) {
-            $('#contact').hide()
-            $('#sandwich_menu').show()
-            $('#header').css({
-                'padding-bottom' : '1rem',
-                'border-radius' : '0'
-            });
-            $('#header_content').css({
-                'grid-template-rows' : '1',
-                'border-radius' : '0'
-            });
+        else {
+            // Small screen: contact info starts closed behind the sandwich button
+            closeContact();
+            console.log('[contact] small screen: contact info moved behind the menu button');
         }
     });
 

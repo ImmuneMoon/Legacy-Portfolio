@@ -810,3 +810,104 @@ html, body {
         transform: translateX(-1rem) translateY(34rem);
     }
 }
+
+/* ==========================================================================
+   Alignment fixes (December 2026)
+
+   Keeps every section inside the screen. Before this, the About Me text (at every
+   width) and the nav bar and project cards (on 320px phones) stuck out past the
+   right edge, so phones zoomed the whole page out and desktops scrolled sideways.
+   tests/layout.spec.mjs checks this at common screen sizes.
+   ========================================================================== */
+
+/* Section nav and project cards: never wider than the screen */
+#pg_nav {
+    max-width: 100%;
+}
+
+#space_tour_container,
+#scrape_container,
+#isdn_container,
+#ten_k_container,
+#order_card_container,
+#huddle_container {
+    max-width: calc(100vw - 1.5rem);
+}
+
+/* Desktops: keep the About Me look (big label top left, circle behind the start of the
+   text) but center the text block on the screen and keep it clear of the label.
+   - The text gets a fixed width and a fixed spot 7rem below the circle's top. It used to
+     be as tall as the circle (height: 100%) and vertically centered, so on taller screens
+     it slid up into the "Me" of the label.
+   - The circle (with the label and text inside it) moves left so the text is centered:
+     the text starts 6.5rem in from the circle's left edge, so the circle's left edge goes
+     to (screen - text width) / 2 - 6.5rem. The circle is 50vh wide and starts centered,
+     hence the translateX below.
+   - The text width leaves 30rem of screen beside it so the label (about 13.5rem left of
+     the text) never goes off the left edge. */
+@media (min-width: 1024px) {
+    #about_container {
+        --about-text-width: min(44rem, calc(100vw - 30rem));
+        grid-template-columns: 1fr; /* one centered column at every desktop width */
+    }
+
+    #me_text_circle {
+        transform: translateX(calc((50vh - var(--about-text-width)) / 2 - 6.5rem));
+    }
+
+    #me_text {
+        top: 7rem;
+        height: auto;
+        width: var(--about-text-width);
+        transform: translateX(5rem);
+    }
+}
+
+/* Tablets (754 to 1023px): too narrow for the big label beside the text, so use the
+   centered phone layout with the phone-size label. (The older phone rules stop at 753px,
+   which left 754 to 768px with the giant desktop label.) The text gets a fixed spot 3rem
+   below the circle's top, just under the label, instead of the height-based centering. */
+@media (min-width: 754px) and (max-width: 1023px) {
+    #me_text_circle {
+        width: 20rem;
+        height: 20rem;
+        transform: translateY(-18rem);
+    }
+
+    #about_me {
+        width: 10rem;
+        font-size: 4rem;
+        line-height: 3.3rem;
+        transform: translateX(-6rem) translateY(-5rem);
+    }
+
+    #me_text {
+        left: 50%;
+        top: 3rem;
+        height: auto;
+        width: min(28rem, calc(100vw - 2rem));
+        font-size: 1.1rem;
+        line-height: 1.75rem;
+        transform: translateX(-50%);
+    }
+}
+
+/* Phones (up to 753px, where the older phone rules apply): center the circle (it used to
+   be pushed 4 to 5rem right) and center the text on it at a width that fits the screen. */
+@media (max-width: 753px) {
+    #me_text_circle {
+        transform: translateY(-18rem);
+    }
+
+    #me_text {
+        left: 50%;
+        width: min(28rem, calc(100vw - 2rem));
+        transform: translateX(-50%) translateY(7rem);
+    }
+}
+
+@media (max-width: 550px) {
+    #me_text {
+        transform: translateX(-50%) translateY(8rem);
+    }
+}

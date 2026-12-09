@@ -1,0 +1,36 @@
+name: Site tests
+
+# Browser tests: the page fits the screen at common sizes, and the small-screen
+# contact menu opens, stays open while scrolling, and closes. See README.md.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  browser-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Install test packages (pinned in package-lock.json, no install scripts)
+        run: npm ci --ignore-scripts
+      - name: Install Chromium for Playwright
+        run: npx playwright install --with-deps chromium
+      - name: Run browser tests
+        run: npx playwright test
+        env:
+          CI: 'true'
+      - name: Keep failure screenshots
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: test-results
+          path: test-results/
+          retention-days: 7

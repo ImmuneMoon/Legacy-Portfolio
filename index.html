@@ -58,8 +58,9 @@
                         </p>
                     </div>
                     <!-- Expands contact info when viewport is below 768px -->
-                    <button id="sandwich_menu" class="block md:hidden mx-6">
-                        <img id="menu_icn" src="./Images/sandwich-icon-thin.png" onclick="contact();" loading="lazy" alt="menu icon">
+                    <!-- The whole button is the tap target (not just the icon), so taps on its edges work on phones -->
+                    <button id="sandwich_menu" type="button" class="block md:hidden mx-6" onclick="contact();" aria-controls="contact" aria-expanded="false" aria-label="Show contact info">
+                        <img id="menu_icn" src="./Images/sandwich-icon-thin.png" alt="">
                     </button>
                 </div>
                 <!-- Contact section -->

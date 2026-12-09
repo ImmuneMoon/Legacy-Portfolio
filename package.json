@@ -1,0 +1,14 @@
+{
+  "name": "legacy-portfolio",
+  "private": true,
+  "description": "Archived first portfolio site. These scripts only test the page; the site itself has no build step.",
+  "type": "module",
+  "scripts": {
+    "serve": "node scripts/serve.mjs",
+    "test": "playwright test",
+    "check:icons": "node scripts/check-icons.mjs"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.1"
+  }
+}
