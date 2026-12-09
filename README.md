@@ -16,3 +16,14 @@ The current portfolio lives at [fulllioncreativeworks.com](https://fulllioncreat
 - HTML
 - Tailwind CSS and SCSS
 - jQuery
+- [Iconify](https://iconify.design/) icons, loaded as `https://api.iconify.design/<set>/<name>.svg`
+
+## Checking the icons
+
+Iconify changed its URL format in 2026 (the old `<set>:<name>.svg` form stopped working), which broke every icon on this site. To catch that early next time:
+
+```bash
+node scripts/check-icons.mjs
+```
+
+The script finds every Iconify URL in the site's HTML, JS and CSS, and fails if one uses the old format or doesn't return an SVG. The **Check icons** GitHub Action runs it on every push and every Monday.

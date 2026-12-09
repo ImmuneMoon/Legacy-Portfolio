@@ -1,0 +1,25 @@
+name: Check icons
+
+# Fails if any Iconify icon on the site is broken (wrong URL format, not 200,
+# or not an SVG). Runs on every push, weekly, and on demand. See README.md.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: '43 7 * * 1'   # Mondays 07:43 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  icons:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Check every icon URL
+        run: node scripts/check-icons.mjs

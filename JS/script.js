@@ -28,12 +28,12 @@ function clipboard() {
     $('#copy_icn')
       .attr(
         'src',
-        'https://api.iconify.design/material-symbols:content-copy-outline-rounded.svg?color=%23f9f047'
+        'https://api.iconify.design/material-symbols/content-copy-outline-rounded.svg?color=%23f9f047'
       ).delay(300).queue(function () {
         // After 300ms, change the icon back to the original color
         $(this).attr(
           'src',
-          'https://api.iconify.design/material-symbols:content-copy-rounded.svg?color=%23d8e4ec'
+          'https://api.iconify.design/material-symbols/content-copy-rounded.svg?color=%23d8e4ec'
         );
         $(this).dequeue();
       });
@@ -53,20 +53,20 @@ function clipboard() {
 function gitclick() {
 
     // Changes the github icon to yellow (#f9f047) outline version on click
-    $('#github').attr('src', 'https://api.iconify.design/iconoir:github-outline.svg?color=%23f9f047');
+    $('#github').attr('src', 'https://api.iconify.design/iconoir/github-outline.svg?color=%23f9f047');
     // After 300ms the icon changes back to green/blue (#00ffed) original
     setTimeout(() => {
-        $('#github').attr('src', 'https://api.iconify.design/octicon:mark-github-16.svg?color=%2300d4b5');
+        $('#github').attr('src', 'https://api.iconify.design/octicon/mark-github-16.svg?color=%2300d4b5');
     }, 300)
 }
 
 function inclick() {
 
     // Changes the linkedin icon to yellow (#f9f047) outline version on click
-    $('#linkedin').attr('src', 'https://api.iconify.design/ph:linkedin-logo-bold.svg?color=%23f9f047');
+    $('#linkedin').attr('src', 'https://api.iconify.design/ph/linkedin-logo-bold.svg?color=%23f9f047');
     // After 300ms the icon changes back to green/blue (#00d4b5) original
     setTimeout(() => {
-        $('#linkedin').attr('src', 'https://api.iconify.design/akar-icons:linkedinv1-fill.svg?color=%2300d4b5');
+        $('#linkedin').attr('src', 'https://api.iconify.design/akar-icons/linkedinv1-fill.svg?color=%2300d4b5');
     }, 300)
 }
 
@@ -153,28 +153,28 @@ $(document).ready(() => {
     // Copy icon hover effect
     $('#email').hover(() => {
         // Turns green/blue (#00d4b5)
-        $('#copy_icn').attr('src', 'https://api.iconify.design/material-symbols:content-copy-rounded.svg?color=%2300d4b5');
+        $('#copy_icn').attr('src', 'https://api.iconify.design/material-symbols/content-copy-rounded.svg?color=%2300d4b5');
     }, () => {
         // Turns back to white (#d8e4ec)
-        $('#copy_icn').attr('src', 'https://api.iconify.design/material-symbols:content-copy-rounded.svg?color=%23d8e4ec');
+        $('#copy_icn').attr('src', 'https://api.iconify.design/material-symbols/content-copy-rounded.svg?color=%23d8e4ec');
     });
 
     // Github icon hover effect
     $('#github').hover(() => {
         // Turns yellow (#f9f047)
-        $('#github').attr('src', 'https://api.iconify.design/octicon:mark-github-16.svg?color=%23f9f047');
+        $('#github').attr('src', 'https://api.iconify.design/octicon/mark-github-16.svg?color=%23f9f047');
     }, () => {
         // Turns back to green/blue (#00d4b5)
-        $('#github').attr('src', 'https://api.iconify.design/octicon:mark-github-16.svg?color=%2300d4b5');
+        $('#github').attr('src', 'https://api.iconify.design/octicon/mark-github-16.svg?color=%2300d4b5');
     });
 
     // Linkedin icon hover effect
     $('#linkedin').hover(() => {
         // Turns yellow (#f9f047)
-        $('#linkedin').attr('src', 'https://api.iconify.design/akar-icons:linkedinv1-fill.svg?color=%23f9f047');
+        $('#linkedin').attr('src', 'https://api.iconify.design/akar-icons/linkedinv1-fill.svg?color=%23f9f047');
     }, () => {
         // Turns back to green/blue (#00d4b5)
-        $('#linkedin').attr('src', 'https://api.iconify.design/akar-icons:linkedinv1-fill.svg?color=%2300d4b5');
+        $('#linkedin').attr('src', 'https://api.iconify.design/akar-icons/linkedinv1-fill.svg?color=%2300d4b5');
     });
 
     // Contact menu hover effect
