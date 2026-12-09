@@ -22,7 +22,12 @@ The live stylesheet is `styles.css` in the root, edited directly. The `scss/` fo
 
 ## Testing the page
 
-Browser tests check that the page fits the screen at common phone, tablet and desktop sizes (nothing sticking out to the right), and that the small-screen contact menu opens from the sandwich button, stays open while scrolling, and closes on a second tap or a tap outside the header.
+Browser tests check that:
+
+- the page fits the screen at common phone, tablet and desktop sizes (nothing sticking out to the right),
+- the About Me text is centered and never overlaps its label,
+- the floating nav highlights Contact, About and Projects as you scroll, and its buttons scroll to each section (the switch points are measured from the section headings in `JS/script.js`, not fixed pixel numbers),
+- the small-screen contact menu opens from the sandwich button, stays open while scrolling, and closes on a second tap or a tap outside the header.
 
 ```bash
 npm ci --ignore-scripts

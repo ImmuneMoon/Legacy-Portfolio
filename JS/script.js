@@ -5,20 +5,46 @@ const mediumWidth = 752;
 
 // Window distance from top settings
 
-// --> MAKE THE SCREEN BREAK POINTS ASSIGNED TO DIVS ON THE PAGE POSSIBLY?? <--
-
 // Top of the page
 const pageTop = 0;
 // The point where the header ends
 const headerBreak = 87;
-// The point on the page the contact section ends
-const contactBreak = 740;
-const contactBreakMd = 772;
-// The point on the page the about section ends
-const aboutBreak = 3500;
-const aboutBreakMd = 3850;
-// For if new content is added in the future & a project break is needed
-//const projectBreak = TBD;
+
+/* Scroll positions where the floating nav switches sections. They used to be fixed pixel
+   numbers (740 and 3500), which stopped matching once the layout changed: on a 1280x800
+   screen the page can only scroll to about 2700px, so "Projects" never lit up.
+   They are now measured from the section headings by updateSectionBreaks().
+   The Md copies keep the names the highlight code below already uses. */
+let contactBreak = 740;   // where About starts (the Contact section ends)
+let contactBreakMd = 772;
+let aboutBreak = 3500;    // where Projects starts (the About section ends)
+let aboutBreakMd = 3850;
+
+// A section counts as reached once its heading is in the top third of the window
+const SECTION_TRIGGER_FRACTION = 1 / 3;
+
+/* Measures where the About and Projects headings sit on the page and sets the break
+   points from them. Runs on load, on resize and before each scroll check, because fonts,
+   images and screen size all move the sections. */
+function updateSectionBreaks() {
+    const aboutHeading = document.querySelector('#about_me');
+    const projectsHeading = document.querySelector('#projects_heading');
+    // Guard: keep the old numbers if the page structure ever changes
+    if (!aboutHeading || !projectsHeading) {
+        console.warn('[nav] section headings not found; keeping fixed break points');
+        return;
+    }
+    const pageY = (el) => el.getBoundingClientRect().top + window.scrollY;
+    const trigger = window.innerHeight * SECTION_TRIGGER_FRACTION;
+    // Can't scroll past this point, so the last section must switch on at or before it
+    const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+
+    const aboutStart = Math.max(headerBreak + 1, Math.round(pageY(aboutHeading) - trigger));
+    const projectsStart = Math.min(Math.round(pageY(projectsHeading) - trigger), Math.max(aboutStart + 1, maxScroll - 1));
+
+    contactBreak = contactBreakMd = aboutStart;
+    aboutBreak = aboutBreakMd = projectsStart;
+}
 
 // Gets the width of the page
 let $width = $(window).width();
@@ -128,41 +154,39 @@ function contact() {
 }
 
 
+/* Smoothly scrolls the page to a position. Uses the browser's own smooth scrolling:
+   styles.css sets scroll-behavior: smooth, and a jQuery scroll animation on top of that
+   made every step smooth-scroll separately, so the nav jumps crawled for over a second. */
+function scrollPageTo(y) {
+    window.scrollTo({ top: y, behavior: 'smooth' });
+}
+
 function contactNavClick() {
-    $('html, body').animate({
-        scrollTop: pageTop
-    }, 750);
+    scrollPageTo(pageTop);
 }
 
+// Scrolls so the About heading sits in the top third of the window
 function aboutNavClick() {
-    if ($(document).width() > mediumWidth) {
-        $('html, body').animate({
-            scrollTop: contactBreak + 1
-        }, 750);
-    }
-    else {
-        $('html, body').animate({
-            scrollTop: contactBreakMd + 1
-        }, 750);
-    }
+    updateSectionBreaks();
+    scrollPageTo(contactBreak + 1);
 }
 
+// Scrolls to the Projects heading (or the bottom of the page, if that comes first)
 function projectNavClick() {
-    if ($(document).width() > mediumWidth) {
-        $('html, body').animate({
-            scrollTop: aboutBreak + 1
-        }, 750);
-    }
-    else {
-        $('html, body').animate({
-            scrollTop: aboutBreakMd + 1
-        }, 750);
-    }
+    updateSectionBreaks();
+    scrollPageTo(aboutBreak + 1);
 }
 
 
 // Waits for DOM load
 $(document).ready(() => {
+    // Measure the sections now, and again once images and web fonts have loaded and moved them
+    updateSectionBreaks();
+    $(window).on('load', () => {
+        updateSectionBreaks();
+        $(window).trigger('scroll'); // refresh the nav highlight with the final positions
+        console.log(`[nav] sections: About from ${contactBreak}px, Projects from ${aboutBreak}px`);
+    });
     let $distance = $(window).scrollTop();
     const navFocusColor = 'linear-gradient(to top, rgba(0, 255, 238, 0.318) 37%, #00000000 100%)';
     const navHoverColor = 'linear-gradient(to top, rgba(0, 255, 238, 0.5) 37%, #00000000 100%)';
@@ -427,7 +451,7 @@ $(document).ready(() => {
             });
         }
 
-        if ($distance > contactBreakMd && distance < aboutBreakMd) {
+        if ($distance > contactBreakMd && $distance < aboutBreakMd) {
             $('#about_direct').css({
                 'border-radius' : '0 0 1rem 1rem',
                 'background' : navFocusColor
@@ -510,6 +534,7 @@ $(document).ready(() => {
 
     $(window).scroll(function() {
         $distance = $(window).scrollTop();
+        updateSectionBreaks();
         /* When the viewport is below 87px, the page nav will stick to the top of the window 
         and go back in place then scrolled above 87px height, 87 px being where the header ends
         */
@@ -639,9 +664,10 @@ $(document).ready(() => {
         // scroll, which closed the sandwich menu the moment a phone user moved the page.
     });
 
-    // Keeps the page width used by the nav highlighting up to date
+    // Keeps the page width and section break points used by the nav highlighting up to date
     $(window).resize(() => {
         $width = $(window).width();
+        updateSectionBreaks();
     });
 
     // Shows or hides the contact info only when the screen crosses the md breakpoint.
