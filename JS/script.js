@@ -38,8 +38,9 @@ function clipboard() {
         $(this).dequeue();
       });
   
-    // Copy the #email button value to the user's clipboard
-    navigator.clipboard.writeText($('#email').text());
+    // Copy the #email button's address to the user's clipboard, without the
+    // surrounding whitespace from the HTML indentation
+    navigator.clipboard.writeText($('#email').text().trim());
   
     // Alert the user
     $('#alert').text('copied!').css({
